@@ -1,9 +1,7 @@
-"use client";
-
-import { getCurrentLocation } from "@/lib/location";
+import { PRACTICE_LOCATION } from "@/lib/location";
 
 export default function LocationMap() {
-  const location = getCurrentLocation();
+  const location = PRACTICE_LOCATION;
 
   return (
     <iframe
@@ -16,7 +14,6 @@ export default function LocationMap() {
       referrerPolicy="no-referrer-when-downgrade"
       className="w-full h-full"
       title={`Kaart: ${location.full}`}
-      suppressHydrationWarning
     />
   );
 }

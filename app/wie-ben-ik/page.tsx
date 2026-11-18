@@ -3,9 +3,12 @@ import CTA from "../components/CTA";
 import Image from "next/image";
 
 export const metadata = {
-  title: "Wie ben ik | Kimberley - Reflexologie & More",
+  title: "Wie ben ik – Kimberley Hwong",
   description:
-    "Leer Kimberley kennen: haar verhaal, passie voor voetreflexologie en opleidingen. Een warme praktijk in de regio Brugge.",
+    "Leer Kimberley Hwong kennen: haar verhaal, opleidingen en passie voor voetreflexologie in Sint-Andries (Brugge).",
+  alternates: {
+    canonical: "/wie-ben-ik",
+  },
 };
 
 export default function WieBenIk() {

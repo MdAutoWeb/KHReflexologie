@@ -3,7 +3,11 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Bedankt voor je afspraak | KH Reflexologie",
-  description: "Je afspraak is goed ontvangen. Tot snel in de praktijk!",
+  description: "Je afspraak is goed ontvangen. Tot snel in de praktijk in Sint-Andries!",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function Bedankt() {

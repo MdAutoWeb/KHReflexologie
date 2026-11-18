@@ -21,11 +21,56 @@ const playfair = Playfair_Display({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Kimberley – Voetreflexologie & Voetmassage in en rond Brugge | KH Reflexologie",
+  title: {
+    default:
+      "Voetreflexologie Sint-Andries Brugge | KH Reflexologie – Kimberley",
+    template: "%s | KH Reflexologie Sint-Andries",
+  },
   description:
-    "Landen bij jezelf, te beginnen bij je voeten. KH Reflexologie van Kimberley biedt voetreflexologie in een warme praktijk in en rond Brugge.",
-  keywords:
-    "reflexologie, voetreflexologie, voetmassage, Brugge, regio Brugge, Wevelgem, ontspanning, wellness, KH Reflexologie",
+    "Voetreflexologie en voetmassage in Sint-Andries (Brugge). Landen bij jezelf, te beginnen bij je voeten. Boek jouw moment van rust bij KH Reflexologie.",
+  keywords: [
+    "voetreflexologie Sint-Andries",
+    "voetreflexologie Brugge",
+    "voetmassage Brugge",
+    "reflexologie Sint-Andries",
+    "reflexologie Brugge",
+    "KH Reflexologie",
+    "Kimberley Hwong",
+    "ontspanning Brugge",
+  ],
+  authors: [{ name: "Kimberley Hwong" }],
+  creator: "KH Reflexologie",
+  openGraph: {
+    type: "website",
+    locale: "nl_BE",
+    url: siteUrl,
+    siteName: "KH Reflexologie",
+    title: "Voetreflexologie Sint-Andries Brugge | KH Reflexologie",
+    description:
+      "Voetreflexologie en voetmassage in Sint-Andries (Brugge). Landen bij jezelf, te beginnen bij je voeten.",
+    images: [
+      {
+        url: "/images/KImberley_reflexologie_24.jpg",
+        width: 1200,
+        height: 630,
+        alt: "KH Reflexologie – voetreflexologie in Sint-Andries, Brugge",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Voetreflexologie Sint-Andries Brugge | KH Reflexologie",
+    description:
+      "Voetreflexologie en voetmassage in Sint-Andries (Brugge). Landen bij jezelf, te beginnen bij je voeten.",
+    images: ["/images/KImberley_reflexologie_24.jpg"],
+  },
+  alternates: {
+    canonical: siteUrl,
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   icons: {
     icon: "/favicon.ico",
   },

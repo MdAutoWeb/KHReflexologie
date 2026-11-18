@@ -4,9 +4,12 @@ import QuoteBanner from "../components/QuoteBanner";
 import Image from "next/image";
 
 export const metadata = {
-  title: "Aanbod | Voetreflexologie & voetmassage in regio Brugge",
+  title: "Aanbod – voetreflexologie & massage Sint-Andries",
   description:
-    "Ontdek het aanbod van KH Reflexologie: voetreflexologie, combi voetreflexologie-verzorging en cadeaubonnen. Voetmassage en reflexologie in en rond Brugge.",
+    "Prijzen en behandelingen bij KH Reflexologie in Sint-Andries (Brugge): voetreflexologie, combi-verzorging, relaxatiemassage en cadeaubonnen.",
+  alternates: {
+    canonical: "/aanbod",
+  },
 };
 
 export default function Aanbod() {

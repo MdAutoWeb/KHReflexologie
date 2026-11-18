@@ -6,18 +6,20 @@ const SITE_URL =
 
 const BUSINESS = {
   name: "KH Reflexologie",
+  alternateName: "Kimberley Hwong Reflexologie",
   telephone: "+32476514248",
   email: CONTACT_EMAIL,
   taxID: "BE0782.960.046",
   priceRange: "€€",
   areaServed: [
-    "Brugge",
-    "Oedelem",
     "Sint-Andries",
+    "Brugge",
+    "Assebroek",
+    "Sint-Michiels",
     "Beernem",
-    "Wevelgem",
+    "Oostkamp",
     "Damme",
-    "Knokke-Heist",
+    "Zedelgem",
   ],
   sameAs: [
     "https://www.facebook.com/voetreflexologiekh/",
@@ -29,20 +31,24 @@ export function getSiteUrl(): string {
   return SITE_URL.replace(/\/$/, "");
 }
 
-export function getLocalBusinessSchema(path = "", date = new Date()) {
+export function getLocalBusinessSchema(path = "") {
   const siteUrl = getSiteUrl();
-  const pageUrl = path ? `${siteUrl}${path.startsWith("/") ? path : `/${path}`}` : siteUrl;
-  const location = getCurrentLocation(date);
+  const pageUrl = path
+    ? `${siteUrl}${path.startsWith("/") ? path : `/${path}`}`
+    : siteUrl;
+  const location = getCurrentLocation();
 
   return {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
+    "@type": ["LocalBusiness", "HealthAndBeautyBusiness"],
     "@id": `${siteUrl}/#localbusiness`,
     name: BUSINESS.name,
+    alternateName: BUSINESS.alternateName,
     image: [
       `${siteUrl}/images/Logo.png`,
       `${siteUrl}/images/KImberley_reflexologie_24.jpg`,
     ],
+    logo: `${siteUrl}/images/Logo.png`,
     telephone: BUSINESS.telephone,
     email: BUSINESS.email,
     taxID: BUSINESS.taxID,
@@ -50,14 +56,23 @@ export function getLocalBusinessSchema(path = "", date = new Date()) {
       "@type": "PostalAddress",
       streetAddress: location.street,
       addressLocality: location.city,
+      addressRegion: location.region,
       postalCode: location.postalCode,
       addressCountry: "BE",
     },
-    areaServed: BUSINESS.areaServed,
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: location.latitude,
+      longitude: location.longitude,
+    },
+    areaServed: BUSINESS.areaServed.map((city) => ({
+      "@type": "City",
+      name: city,
+    })),
     url: pageUrl,
     priceRange: BUSINESS.priceRange,
     description:
-      "Voetreflexologie en ontspannende voetmassage in een warme praktijk in de regio Brugge.",
+      "Voetreflexologie en ontspannende voetmassage in Sint-Andries (Brugge). Een warme praktijk waar je mag landen bij jezelf.",
     sameAs: BUSINESS.sameAs,
   };
 }

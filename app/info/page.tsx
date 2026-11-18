@@ -5,9 +5,12 @@ import QuoteBanner from "../components/QuoteBanner";
 import Image from "next/image";
 
 export const metadata = {
-  title: "Info | Wat is voetreflexologie en voetmassage in Brugge",
+  title: "Info & FAQ – voetreflexologie Sint-Andries",
   description:
-    "Veelgestelde vragen, tips om je voor te bereiden en praktische info rond betaling en reserveren bij KH Reflexologie in de regio Brugge.",
+    "Veelgestelde vragen, voorbereidingstips en praktische info over voetreflexologie bij KH Reflexologie in Sint-Andries (Brugge).",
+  alternates: {
+    canonical: "/info",
+  },
 };
 
 const preparationTips = [
