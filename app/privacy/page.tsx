@@ -5,7 +5,7 @@ import { CONTACT_EMAIL } from "@/lib/contact";
 export const metadata: Metadata = {
   title: "Privacyverklaring",
   description:
-    "Privacyverklaring van KH Reflexologie: welke gegevens we via het contactformulier verwerken en waarom.",
+    "Privacyverklaring van KH Reflexologie: welke gegevens we via het afspraakformulier verwerken en waarom.",
   alternates: {
     canonical: "/privacy",
   },
@@ -26,7 +26,7 @@ export default function PrivacyPage() {
         <div className="space-y-8 text-[#3F342C]/80 text-base leading-relaxed font-light">
           <p>
             Deze privacyverklaring legt uit hoe KH Reflexologie persoonsgegevens
-            verwerkt die je via het contactformulier op deze website
+            verwerkt die je via het afspraakformulier op deze website
             doorgeeft.
           </p>
 
@@ -56,13 +56,10 @@ export default function PrivacyPage() {
               <li>Familienaam</li>
               <li>E-mailadres</li>
               <li>Telefoonnummer</li>
-              <li>Gemeente</li>
+              <li>Adres (straat + huisnummer, postcode, gemeente)</li>
+              <li>Geboortedatum</li>
               <li>Bericht</li>
             </ul>
-            <p className="mt-3">
-              We vragen geen geboortedatum en geen volledig woonadres via dit
-              formulier.
-            </p>
           </div>
 
           <div>
@@ -70,11 +67,35 @@ export default function PrivacyPage() {
               Waarom verwerken we deze gegevens?
             </h2>
             <p>
-              We gebruiken je gegevens uitsluitend om je bericht te beantwoorden,
-              contact met je op te nemen en/of een afspraak voor therapeutische
-              reflexologie te plannen. De rechtsgrond is jouw verzoek tot
-              contact (precontractuele stappen / gerechtvaardigd belang om je
-              vraag te beantwoorden).
+              We gebruiken je gegevens om een afspraak te plannen, een
+              klantenfiche bij te houden, eventuele facturatie te verzorgen en
+              — indien nodig — attesten op te maken (bijvoorbeeld voor de
+              mutualiteit). De rechtsgrond is jouw verzoek tot een afspraak
+              (precontractuele stappen) en, waar van toepassing, jouw
+              uitdrukkelijke toestemming.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="text-xl md:text-2xl font-serif text-[#3F342C] mb-3 font-light">
+              Gezondheidsinformatie
+            </h2>
+            <p>
+              Eventuele gezondheidsinformatie die je in je bericht vermeldt,
+              verwerken we alleen met jouw uitdrukkelijke toestemming via het
+              vinkje op het formulier, en uitsluitend voor jouw behandeling /
+              afspraak.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="text-xl md:text-2xl font-serif text-[#3F342C] mb-3 font-light">
+              Opslag op de website
+            </h2>
+            <p>
+              De website slaat jouw formuliergegevens niet op in een database.
+              Bij verzending gaan de gegevens enkel per e-mail naar Kimberley
+              (KH Reflexologie).
             </p>
           </div>
 
@@ -95,8 +116,8 @@ export default function PrivacyPage() {
             <p>
               We verkopen je gegevens niet. Voor het versturen van e-mail kan
               gebruik worden gemaakt van een technische e-maildienst. De hosting
-              van de website kan eveneens persoonsgegevens technisch
-              verwerken (logs).
+              van de website kan technische logs bijhouden (zonder de inhoud van
+              je bericht).
             </p>
           </div>
 
@@ -105,9 +126,9 @@ export default function PrivacyPage() {
               Jouw rechten
             </h2>
             <p>
-              Je hebt het recht om je gegevens in te kijken, te laten
-              verbeteren, te laten wissen of de verwerking te beperken, binnen
-              de grenzen van de AVG. Je kunt ook een klacht indienen bij de
+              Je hebt het recht op inzage, verbetering en verwijdering van je
+              gegevens, en om je toestemming in te trekken, binnen de grenzen
+              van de AVG. Je kunt ook een klacht indienen bij de
               Gegevensbeschermingsautoriteit (
               <a
                 href="https://www.gegevensbeschermingsautoriteit.be"
@@ -139,7 +160,7 @@ export default function PrivacyPage() {
           </div>
 
           <p className="text-sm text-[#3F342C]/55 pt-4">
-            Laatst bijgewerkt: december 2026.{" "}
+            Laatst bijgewerkt: maart 2026.{" "}
             <Link
               href="/contact"
               className="underline underline-offset-2 hover:text-[#3F342C]"

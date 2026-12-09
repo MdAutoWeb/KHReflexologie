@@ -24,6 +24,11 @@ function createGmailTransport() {
   });
 }
 
+function formatConsentTimestamp(date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())} (Europe/Brussels)`;
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = (await request.json()) as ContactSubmission;
@@ -35,7 +40,7 @@ export async function POST(request: NextRequest) {
           {
             success: true,
             message:
-              "Bericht verzonden! We nemen zo snel mogelijk contact met je op.",
+              "Afspraakaanvraag verzonden! We nemen zo snel mogelijk contact met je op.",
           },
           { status: 200 },
         );
@@ -49,11 +54,16 @@ export async function POST(request: NextRequest) {
       familienaam: body.familienaam ?? "",
       email: body.email ?? "",
       telefoon: body.telefoon ?? "",
+      straat: body.straat ?? "",
+      postcode: body.postcode ?? "",
       gemeente: body.gemeente ?? "",
+      geboortedatum: body.geboortedatum ?? "",
       bericht: body.bericht ?? "",
+      toestemming: Boolean(body.toestemming),
     });
 
     if (!fieldCheck.ok) {
+      console.error("Contact form error type: VALIDATION_ERROR");
       return NextResponse.json(
         { error: fieldCheck.message, errors: fieldCheck.errors },
         { status: 400 },
@@ -61,7 +71,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (!SMTP_PASS || !SMTP_USER) {
-      console.error("SMTP_USER of SMTP_PASS is niet ingesteld");
+      console.error("Contact form error type: SMTP_NOT_CONFIGURED");
       return NextResponse.json(
         {
           error: `Het contactformulier is nog niet geactiveerd. Mail ons rechtstreeks via ${CONTACT_EMAIL} of bel ${CONTACT_PHONE}.`,
@@ -70,24 +80,38 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { voornaam, familienaam, email, telefoon, gemeente, bericht } = body;
+    const {
+      voornaam,
+      familienaam,
+      email,
+      telefoon,
+      straat,
+      postcode,
+      gemeente,
+      geboortedatum,
+      bericht,
+    } = body;
     const volledigeNaam = `${voornaam.trim()} ${familienaam.trim()}`;
+    const consentAt = formatConsentTimestamp();
 
-    const subject = `Nieuw contactformulier bericht van ${volledigeNaam}`;
+    const subject = `Nieuwe afspraakaanvraag van ${volledigeNaam}`;
     const text = `
-Nieuw bericht ontvangen via het contactformulier:
+Nieuwe afspraakaanvraag via de website:
 
 Voornaam: ${voornaam.trim()}
 Familienaam: ${familienaam.trim()}
 E-mail: ${email.trim()}
 Telefoon: ${telefoon.trim()}
-Gemeente: ${gemeente.trim()}
+Adres: ${straat.trim()}, ${postcode.trim()} ${gemeente.trim()}
+Geboortedatum: ${geboortedatum.trim()}
 
 Bericht:
 ${bericht.trim()}
 
+Toestemming gegeven: ja (${consentAt})
+
 ---
-Dit bericht is verzonden via het contactformulier op de website.
+Dit bericht is verzonden via het afspraakformulier op de website.
     `.trim();
 
     const transporter = createGmailTransport();
@@ -103,14 +127,12 @@ Dit bericht is verzonden via het contactformulier op de website.
       {
         success: true,
         message:
-          "Bericht verzonden! We nemen zo snel mogelijk contact met je op.",
+          "Afspraakaanvraag verzonden! We nemen zo snel mogelijk contact met je op.",
       },
       { status: 200 },
     );
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.error("Contact form SMTP error:", message);
-
+  } catch {
+    console.error("Contact form error type: SMTP_ERROR");
     return NextResponse.json(
       {
         error: `Er is een fout opgetreden bij het verzenden. Probeer het later opnieuw of mail rechtstreeks naar ${CONTACT_EMAIL}.`,

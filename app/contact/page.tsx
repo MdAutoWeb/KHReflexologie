@@ -25,8 +25,12 @@ const emptyForm = {
   familienaam: "",
   email: "",
   telefoon: "",
+  straat: "",
+  postcode: "",
   gemeente: "",
+  geboortedatum: "",
   bericht: "",
+  toestemming: false,
   website: "",
 };
 
@@ -85,15 +89,22 @@ export default function Contact() {
     };
   }, []);
 
-  const updateField = (field: keyof typeof emptyForm, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-    if (field !== "website" && fieldErrors[field as keyof FieldErrors]) {
+  const clearFieldError = (field: keyof FieldErrors) => {
+    if (fieldErrors[field]) {
       setFieldErrors((prev) => {
         const next = { ...prev };
-        delete next[field as keyof FieldErrors];
+        delete next[field];
         return next;
       });
     }
+  };
+
+  const updateField = (
+    field: Exclude<keyof typeof emptyForm, "toestemming">,
+    value: string,
+  ) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (field !== "website") clearFieldError(field as keyof FieldErrors);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -105,8 +116,12 @@ export default function Contact() {
       familienaam: formData.familienaam,
       email: formData.email,
       telefoon: formData.telefoon,
+      straat: formData.straat,
+      postcode: formData.postcode,
       gemeente: formData.gemeente,
+      geboortedatum: formData.geboortedatum,
       bericht: formData.bericht,
+      toestemming: formData.toestemming,
     });
 
     if (!validation.ok) {
@@ -129,8 +144,12 @@ export default function Contact() {
           familienaam: formData.familienaam,
           email: formData.email,
           telefoon: formData.telefoon,
+          straat: formData.straat,
+          postcode: formData.postcode,
           gemeente: formData.gemeente,
+          geboortedatum: formData.geboortedatum,
           bericht: formData.bericht,
+          toestemming: formData.toestemming,
           website: formData.website,
           _ts: formLoadedAt.current,
         }),
@@ -322,10 +341,10 @@ export default function Contact() {
               {/* Contact Form */}
               <div>
                 <h2 className="text-3xl md:text-4xl font-serif text-[#3F342C] mb-6 font-light">
-                  Contactformulier
+                  Afspraak aanvragen
                 </h2>
                 <p className="text-[#3F342C]/70 mb-6 font-light text-base md:text-lg">
-                  Of stuur een bericht via het formulier.
+                  Of vraag een afspraak aan via het formulier.
                 </p>
 
                 {submitStatus.type === "success" && (
@@ -474,23 +493,104 @@ export default function Contact() {
 
                   <div>
                     <label
-                      htmlFor="gemeente"
+                      htmlFor="straat"
                       className="block text-[#3F342C] mb-2 font-light text-base"
                     >
-                      Gemeente
+                      Straat en huisnummer
                     </label>
                     <input
                       type="text"
-                      id="gemeente"
-                      autoComplete="address-level2"
-                      value={formData.gemeente}
-                      onChange={(e) => updateField("gemeente", e.target.value)}
+                      id="straat"
+                      autoComplete="street-address"
+                      value={formData.straat}
+                      onChange={(e) => updateField("straat", e.target.value)}
                       className={inputClass}
-                      aria-invalid={!!fieldErrors.gemeente}
+                      aria-invalid={!!fieldErrors.straat}
                     />
-                    {fieldErrors.gemeente && (
+                    {fieldErrors.straat && (
                       <p className="mt-1 text-sm text-red-700 font-light">
-                        {fieldErrors.gemeente}
+                        {fieldErrors.straat}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div>
+                      <label
+                        htmlFor="postcode"
+                        className="block text-[#3F342C] mb-2 font-light text-base"
+                      >
+                        Postcode
+                      </label>
+                      <input
+                        type="text"
+                        id="postcode"
+                        inputMode="numeric"
+                        autoComplete="postal-code"
+                        maxLength={4}
+                        value={formData.postcode}
+                        onChange={(e) =>
+                          updateField(
+                            "postcode",
+                            e.target.value.replace(/\D/g, "").slice(0, 4),
+                          )
+                        }
+                        className={inputClass}
+                        aria-invalid={!!fieldErrors.postcode}
+                      />
+                      {fieldErrors.postcode && (
+                        <p className="mt-1 text-sm text-red-700 font-light">
+                          {fieldErrors.postcode}
+                        </p>
+                      )}
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label
+                        htmlFor="gemeente"
+                        className="block text-[#3F342C] mb-2 font-light text-base"
+                      >
+                        Gemeente
+                      </label>
+                      <input
+                        type="text"
+                        id="gemeente"
+                        autoComplete="address-level2"
+                        value={formData.gemeente}
+                        onChange={(e) =>
+                          updateField("gemeente", e.target.value)
+                        }
+                        className={inputClass}
+                        aria-invalid={!!fieldErrors.gemeente}
+                      />
+                      {fieldErrors.gemeente && (
+                        <p className="mt-1 text-sm text-red-700 font-light">
+                          {fieldErrors.gemeente}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="geboortedatum"
+                      className="block text-[#3F342C] mb-2 font-light text-base"
+                    >
+                      Geboortedatum
+                    </label>
+                    <input
+                      type="date"
+                      id="geboortedatum"
+                      autoComplete="bday"
+                      value={formData.geboortedatum}
+                      onChange={(e) =>
+                        updateField("geboortedatum", e.target.value)
+                      }
+                      className={inputClass}
+                      aria-invalid={!!fieldErrors.geboortedatum}
+                    />
+                    {fieldErrors.geboortedatum && (
+                      <p className="mt-1 text-sm text-red-700 font-light">
+                        {fieldErrors.geboortedatum}
                       </p>
                     )}
                   </div>
@@ -522,23 +622,48 @@ export default function Contact() {
                     reflexologie. Ongepaste aanvragen worden niet beantwoord.
                   </p>
 
-                  <p className="text-[#3F342C]/55 text-xs font-light">
-                    Door dit formulier te versturen ga je akkoord met de{" "}
-                    <Link
-                      href="/privacy"
-                      className="underline underline-offset-2 hover:text-[#3F342C]"
-                    >
-                      privacyverklaring
-                    </Link>
-                    .
-                  </p>
+                  <div>
+                    <label className="flex items-start gap-3 text-[#3F342C]/80 text-sm font-light leading-relaxed cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="mt-1 h-4 w-4 shrink-0 accent-[#B8A89A]"
+                        checked={formData.toestemming}
+                        onChange={(e) => {
+                          setFormData((prev) => ({
+                            ...prev,
+                            toestemming: e.target.checked,
+                          }));
+                          clearFieldError("toestemming");
+                        }}
+                        aria-invalid={!!fieldErrors.toestemming}
+                      />
+                      <span>
+                        Ik geef KH Reflexologie toestemming om mijn gegevens,
+                        inclusief eventuele gezondheidsinformatie die ik
+                        vermeld, te gebruiken voor mijn afspraak en
+                        klantenfiche. Meer info in de{" "}
+                        <Link
+                          href="/privacy"
+                          className="underline underline-offset-2 hover:text-[#3F342C]"
+                        >
+                          privacyverklaring
+                        </Link>
+                        .
+                      </span>
+                    </label>
+                    {fieldErrors.toestemming && (
+                      <p className="mt-2 text-sm text-red-700 font-light">
+                        {fieldErrors.toestemming}
+                      </p>
+                    )}
+                  </div>
 
                   <button
                     type="submit"
                     disabled={isSubmitting}
                     className="w-full md:w-auto px-10 py-4 bg-[#B8A89A] text-white font-light text-base rounded-xl hover:bg-[#A39284] transition-all duration-300 shadow-sm hover:shadow-md inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {isSubmitting ? "VERZENDEN..." : "BERICHT VERSTUREN"}
+                    {isSubmitting ? "VERZENDEN..." : "Afspraak aanvragen"}
                     {!isSubmitting && (
                       <svg
                         className="w-4 h-4"

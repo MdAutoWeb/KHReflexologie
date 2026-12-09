@@ -75,13 +75,14 @@ export function validateContactSubmission(
     return { ok: false, silent: true };
   }
 
+  // Spam check zonder adres / geboortedatum / bericht-inhoud te combineren
+  // in logs; hier alleen veldlengtes en veilige identifiers.
   const combined = [
     data.voornaam,
     data.familienaam,
     data.email,
     data.telefoon,
     data.gemeente,
-    data.bericht,
   ].join(" ");
 
   if (SPAM_PATTERNS.some((pattern) => pattern.test(combined))) {
@@ -89,12 +90,14 @@ export function validateContactSubmission(
   }
 
   if (
-    data.voornaam.length > 80 ||
-    data.familienaam.length > 80 ||
-    data.email.length > 120 ||
-    data.telefoon.length > 40 ||
-    data.gemeente.length > 80 ||
-    data.bericht.length > 5000
+    (data.voornaam?.length ?? 0) > 80 ||
+    (data.familienaam?.length ?? 0) > 80 ||
+    (data.email?.length ?? 0) > 120 ||
+    (data.telefoon?.length ?? 0) > 40 ||
+    (data.straat?.length ?? 0) > 120 ||
+    (data.postcode?.length ?? 0) > 10 ||
+    (data.gemeente?.length ?? 0) > 80 ||
+    (data.bericht?.length ?? 0) > 5000
   ) {
     return { ok: false, silent: true };
   }
