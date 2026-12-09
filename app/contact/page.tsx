@@ -1,12 +1,17 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import Hero from "../components/Hero";
 import CTA from "../components/CTA";
 import SoftFadeSection from "../components/SoftFadeSection";
 import LocationAddress from "../components/LocationAddress";
 import LocationMap from "../components/LocationMap";
 import { CONTACT_EMAIL } from "@/lib/contact";
+import {
+  validateContactFields,
+  type FieldErrors,
+} from "@/lib/contactValidation";
 
 // Extend Window interface for Calendly
 declare global {
@@ -15,14 +20,23 @@ declare global {
   }
 }
 
+const emptyForm = {
+  voornaam: "",
+  familienaam: "",
+  email: "",
+  telefoon: "",
+  gemeente: "",
+  bericht: "",
+  website: "",
+};
+
+const inputClass =
+  "w-full px-5 py-3 border border-[#B8A89A]/30 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#B8A89A] focus:border-transparent transition-all bg-white text-[#3F342C] font-light";
+
 export default function Contact() {
-  const [formData, setFormData] = useState({
-    naam: "",
-    email: "",
-    bericht: "",
-    website: "",
-  });
+  const [formData, setFormData] = useState(emptyForm);
   const formLoadedAt = useRef(Date.now());
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<{
     type: "success" | "error" | null;
@@ -71,10 +85,38 @@ export default function Contact() {
     };
   }, []);
 
+  const updateField = (field: keyof typeof emptyForm, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (field !== "website" && fieldErrors[field as keyof FieldErrors]) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[field as keyof FieldErrors];
+        return next;
+      });
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
     setSubmitStatus({ type: null, message: "" });
+
+    const validation = validateContactFields({
+      voornaam: formData.voornaam,
+      familienaam: formData.familienaam,
+      email: formData.email,
+      telefoon: formData.telefoon,
+      gemeente: formData.gemeente,
+      bericht: formData.bericht,
+    });
+
+    if (!validation.ok) {
+      setFieldErrors(validation.errors);
+      setSubmitStatus({ type: "error", message: validation.message });
+      return;
+    }
+
+    setFieldErrors({});
+    setIsSubmitting(true);
 
     try {
       const response = await fetch("/api/contact", {
@@ -83,8 +125,11 @@ export default function Contact() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          naam: formData.naam,
+          voornaam: formData.voornaam,
+          familienaam: formData.familienaam,
           email: formData.email,
+          telefoon: formData.telefoon,
+          gemeente: formData.gemeente,
           bericht: formData.bericht,
           website: formData.website,
           _ts: formLoadedAt.current,
@@ -95,8 +140,10 @@ export default function Contact() {
 
       if (response.ok) {
         setSubmitStatus({ type: "success", message: "" });
-        setFormData({ naam: "", email: "", bericht: "", website: "" });
+        setFormData(emptyForm);
+        formLoadedAt.current = Date.now();
       } else {
+        if (data.errors) setFieldErrors(data.errors);
         setSubmitStatus({
           type: "error",
           message:
@@ -104,7 +151,7 @@ export default function Contact() {
             "Er is een fout opgetreden. Probeer het later opnieuw.",
         });
       }
-    } catch (error) {
+    } catch {
       setSubmitStatus({
         type: "error",
         message: "Er is een fout opgetreden. Probeer het later opnieuw.",
@@ -305,7 +352,11 @@ export default function Contact() {
                   </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <form
+                  onSubmit={handleSubmit}
+                  className="relative space-y-6"
+                  noValidate
+                >
                   <div
                     className="absolute left-[-9999px] h-0 w-0 overflow-hidden"
                     aria-hidden="true"
@@ -318,47 +369,132 @@ export default function Contact() {
                       tabIndex={-1}
                       autoComplete="off"
                       value={formData.website}
-                      onChange={(e) =>
-                        setFormData({ ...formData, website: e.target.value })
-                      }
+                      onChange={(e) => updateField("website", e.target.value)}
                     />
                   </div>
-                  <div>
-                    <label
-                      htmlFor="naam"
-                      className="block text-[#3F342C] mb-2 font-light text-base"
-                    >
-                      Naam
-                    </label>
-                    <input
-                      type="text"
-                      id="naam"
-                      value={formData.naam}
-                      onChange={(e) =>
-                        setFormData({ ...formData, naam: e.target.value })
-                      }
-                      className="w-full px-5 py-3 border border-[#B8A89A]/30 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#B8A89A] focus:border-transparent transition-all bg-white text-[#3F342C] font-light"
-                      required
-                    />
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                      <label
+                        htmlFor="voornaam"
+                        className="block text-[#3F342C] mb-2 font-light text-base"
+                      >
+                        Voornaam
+                      </label>
+                      <input
+                        type="text"
+                        id="voornaam"
+                        autoComplete="given-name"
+                        value={formData.voornaam}
+                        onChange={(e) =>
+                          updateField("voornaam", e.target.value)
+                        }
+                        className={inputClass}
+                        aria-invalid={!!fieldErrors.voornaam}
+                      />
+                      {fieldErrors.voornaam && (
+                        <p className="mt-1 text-sm text-red-700 font-light">
+                          {fieldErrors.voornaam}
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="familienaam"
+                        className="block text-[#3F342C] mb-2 font-light text-base"
+                      >
+                        Familienaam
+                      </label>
+                      <input
+                        type="text"
+                        id="familienaam"
+                        autoComplete="family-name"
+                        value={formData.familienaam}
+                        onChange={(e) =>
+                          updateField("familienaam", e.target.value)
+                        }
+                        className={inputClass}
+                        aria-invalid={!!fieldErrors.familienaam}
+                      />
+                      {fieldErrors.familienaam && (
+                        <p className="mt-1 text-sm text-red-700 font-light">
+                          {fieldErrors.familienaam}
+                        </p>
+                      )}
+                    </div>
                   </div>
+
                   <div>
                     <label
                       htmlFor="email"
                       className="block text-[#3F342C] mb-2 font-light text-base"
                     >
-                      Email
+                      E-mail
                     </label>
                     <input
                       type="email"
                       id="email"
+                      autoComplete="email"
                       value={formData.email}
-                      onChange={(e) =>
-                        setFormData({ ...formData, email: e.target.value })
-                      }
-                      className="w-full px-5 py-3 border border-[#B8A89A]/30 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#B8A89A] focus:border-transparent transition-all bg-white text-[#3F342C] font-light"
-                      required
+                      onChange={(e) => updateField("email", e.target.value)}
+                      className={inputClass}
+                      aria-invalid={!!fieldErrors.email}
                     />
+                    {fieldErrors.email && (
+                      <p className="mt-1 text-sm text-red-700 font-light">
+                        {fieldErrors.email}
+                      </p>
+                    )}
                   </div>
+
+                  <div>
+                    <label
+                      htmlFor="telefoon"
+                      className="block text-[#3F342C] mb-2 font-light text-base"
+                    >
+                      Telefoon
+                    </label>
+                    <input
+                      type="tel"
+                      id="telefoon"
+                      autoComplete="tel"
+                      inputMode="tel"
+                      placeholder="+32 … of 04…"
+                      value={formData.telefoon}
+                      onChange={(e) => updateField("telefoon", e.target.value)}
+                      className={inputClass}
+                      aria-invalid={!!fieldErrors.telefoon}
+                    />
+                    {fieldErrors.telefoon && (
+                      <p className="mt-1 text-sm text-red-700 font-light">
+                        {fieldErrors.telefoon}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="gemeente"
+                      className="block text-[#3F342C] mb-2 font-light text-base"
+                    >
+                      Gemeente
+                    </label>
+                    <input
+                      type="text"
+                      id="gemeente"
+                      autoComplete="address-level2"
+                      value={formData.gemeente}
+                      onChange={(e) => updateField("gemeente", e.target.value)}
+                      className={inputClass}
+                      aria-invalid={!!fieldErrors.gemeente}
+                    />
+                    {fieldErrors.gemeente && (
+                      <p className="mt-1 text-sm text-red-700 font-light">
+                        {fieldErrors.gemeente}
+                      </p>
+                    )}
+                  </div>
+
                   <div>
                     <label
                       htmlFor="bericht"
@@ -369,14 +505,34 @@ export default function Contact() {
                     <textarea
                       id="bericht"
                       value={formData.bericht}
-                      onChange={(e) =>
-                        setFormData({ ...formData, bericht: e.target.value })
-                      }
+                      onChange={(e) => updateField("bericht", e.target.value)}
                       rows={6}
-                      className="w-full px-5 py-3 border border-[#B8A89A]/30 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#B8A89A] focus:border-transparent transition-all resize-none bg-white text-[#3F342C] font-light"
-                      required
+                      className={`${inputClass} resize-none`}
+                      aria-invalid={!!fieldErrors.bericht}
                     />
+                    {fieldErrors.bericht && (
+                      <p className="mt-1 text-sm text-red-700 font-light">
+                        {fieldErrors.bericht}
+                      </p>
+                    )}
                   </div>
+
+                  <p className="text-[#3F342C]/70 text-sm font-light leading-relaxed">
+                    KH Reflexologie biedt uitsluitend therapeutische
+                    reflexologie. Ongepaste aanvragen worden niet beantwoord.
+                  </p>
+
+                  <p className="text-[#3F342C]/55 text-xs font-light">
+                    Door dit formulier te versturen ga je akkoord met de{" "}
+                    <Link
+                      href="/privacy"
+                      className="underline underline-offset-2 hover:text-[#3F342C]"
+                    >
+                      privacyverklaring
+                    </Link>
+                    .
+                  </p>
+
                   <button
                     type="submit"
                     disabled={isSubmitting}

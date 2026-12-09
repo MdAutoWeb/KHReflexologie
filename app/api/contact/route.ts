@@ -6,13 +6,13 @@ import {
   SMTP_PASS,
   SMTP_USER,
 } from "@/lib/contact";
-import { validateContactSubmission, type ContactSubmission } from "@/lib/contactSpam";
+import {
+  validateContactSubmission,
+  type ContactSubmission,
+} from "@/lib/contactSpam";
+import { validateContactFields } from "@/lib/contactValidation";
 
 export const runtime = "nodejs";
-
-function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
 
 function createGmailTransport() {
   return nodemailer.createTransport({
@@ -27,7 +27,6 @@ function createGmailTransport() {
 export async function POST(request: NextRequest) {
   try {
     const body = (await request.json()) as ContactSubmission;
-    const { naam, email, bericht } = body;
 
     const spamCheck = validateContactSubmission(body, request);
     if (!spamCheck.ok) {
@@ -45,16 +44,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: spamCheck.message }, { status: 429 });
     }
 
-    if (!naam || !email || !bericht) {
-      return NextResponse.json(
-        { error: "Alle velden zijn verplicht" },
-        { status: 400 },
-      );
-    }
+    const fieldCheck = validateContactFields({
+      voornaam: body.voornaam ?? "",
+      familienaam: body.familienaam ?? "",
+      email: body.email ?? "",
+      telefoon: body.telefoon ?? "",
+      gemeente: body.gemeente ?? "",
+      bericht: body.bericht ?? "",
+    });
 
-    if (!isValidEmail(email)) {
+    if (!fieldCheck.ok) {
       return NextResponse.json(
-        { error: "Gelieve een geldig e-mailadres in te vullen" },
+        { error: fieldCheck.message, errors: fieldCheck.errors },
         { status: 400 },
       );
     }
@@ -69,15 +70,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const subject = `Nieuw contactformulier bericht van ${naam}`;
+    const { voornaam, familienaam, email, telefoon, gemeente, bericht } = body;
+    const volledigeNaam = `${voornaam.trim()} ${familienaam.trim()}`;
+
+    const subject = `Nieuw contactformulier bericht van ${volledigeNaam}`;
     const text = `
 Nieuw bericht ontvangen via het contactformulier:
 
-Naam: ${naam}
-Email: ${email}
+Voornaam: ${voornaam.trim()}
+Familienaam: ${familienaam.trim()}
+E-mail: ${email.trim()}
+Telefoon: ${telefoon.trim()}
+Gemeente: ${gemeente.trim()}
 
 Bericht:
-${bericht}
+${bericht.trim()}
 
 ---
 Dit bericht is verzonden via het contactformulier op de website.
@@ -87,7 +94,7 @@ Dit bericht is verzonden via het contactformulier op de website.
     await transporter.sendMail({
       from: `"KH Reflexologie website" <${SMTP_USER}>`,
       to: CONTACT_EMAIL,
-      replyTo: email,
+      replyTo: email.trim(),
       subject,
       text,
     });

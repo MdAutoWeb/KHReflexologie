@@ -90,7 +90,15 @@ export default function Footer() {
             </p>
           </div>
         </div>
-        <div className="border-t border-[#E8DED4] pt-6 text-center text-xs text-[#3F342C]/50 font-light">
+        <div className="border-t border-[#E8DED4] pt-6 text-center text-xs text-[#3F342C]/50 font-light space-y-2">
+          <p>
+            <Link
+              href="/privacy"
+              className="underline underline-offset-2 hover:text-[#3F342C]"
+            >
+              Privacyverklaring
+            </Link>
+          </p>
           <p>
             © {new Date().getFullYear()} KH Reflexologie. Website door{" "}
             <a

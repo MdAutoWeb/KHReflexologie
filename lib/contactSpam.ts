@@ -1,3 +1,5 @@
+import type { ContactFormFields } from "./contactValidation";
+
 const MIN_SUBMIT_MS = 3000;
 const MAX_REQUESTS_PER_HOUR = 5;
 
@@ -13,10 +15,7 @@ type RateLimitEntry = {
 
 const rateLimitStore = new Map<string, RateLimitEntry>();
 
-export type ContactSubmission = {
-  naam: string;
-  email: string;
-  bericht: string;
+export type ContactSubmission = ContactFormFields & {
   website?: string;
   _ts?: number;
 };
@@ -76,12 +75,27 @@ export function validateContactSubmission(
     return { ok: false, silent: true };
   }
 
-  const combined = `${data.naam} ${data.email} ${data.bericht}`;
+  const combined = [
+    data.voornaam,
+    data.familienaam,
+    data.email,
+    data.telefoon,
+    data.gemeente,
+    data.bericht,
+  ].join(" ");
+
   if (SPAM_PATTERNS.some((pattern) => pattern.test(combined))) {
     return { ok: false, silent: true };
   }
 
-  if (data.naam.length > 120 || data.email.length > 120 || data.bericht.length > 5000) {
+  if (
+    data.voornaam.length > 80 ||
+    data.familienaam.length > 80 ||
+    data.email.length > 120 ||
+    data.telefoon.length > 40 ||
+    data.gemeente.length > 80 ||
+    data.bericht.length > 5000
+  ) {
     return { ok: false, silent: true };
   }
 
